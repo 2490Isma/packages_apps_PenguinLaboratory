@@ -20,6 +20,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -42,11 +44,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -186,11 +191,27 @@ class StylesActivity : ComponentActivity() {
             remember(generation) {
                 mutableStateOf(StylesStore.get(context, "qs_agsl_border_enabled", 1) != 0)
             }
+        var agslBorderWidth by
+            remember(generation) {
+                mutableFloatStateOf((StylesStore.get(context, "qs_agsl_border_width", 30) / 10f).coerceIn(1.5f, 5.0f))
+            }
+        var agslAnimSpeed by
+            remember(generation) {
+                mutableFloatStateOf((StylesStore.get(context, "qs_agsl_anim_speed", 10) / 10f).coerceIn(0.5f, 2.5f))
+            }
+        var qsIconAnimMode by
+            remember(generation) {
+                mutableIntStateOf(StylesStore.get(context, "qs_tile_icon_anim_mode", 0))
+            }
+        var qsBrightnessBorder by
+            remember(generation) {
+                mutableStateOf(StylesStore.get(context, "qs_agsl_brightness_border", 1) != 0)
+            }
         var agslStyle by
             remember(generation) {
                 mutableIntStateOf(StylesStore.get(context, "qs_agsl_border_style", 0))
             }
-        val agslStyleNames = listOf("Wallpaper Degradé", "Aurora Boreal", "Pulso Neón", "Barrido Cristal", "Doble Cometa", "Atardecer Líquido", "Prisma Pastel", "Marea Esmeralda")
+        val agslStyleNames = listOf("Wallpaper Degrade", "Aurora Boreal", "Pulso Neon", "Barrido Cristal", "Doble Cometa", "Atardecer Liquido", "Prisma Pastel", "Marea Oceánica", "Doble Marco Pulsante", "Pulso Láser", "Cyberpunk 2077", "Respiración Croma", "Plasma Violeta", "Tóxico Radioactivo", "Destello Diagonal Rítmico", "Láser Carmesí", "Arcoíris Turbo", "Plasma de Neón", "Fuego Solar", "Aurora Cíber", "Marea Eléctrica", "Destello Diamante", "Nebulosa Galáctica", "Supernova RGB")
         var shadeBlur by
             remember(generation) {
                 mutableStateOf(StylesStore.get(context, StylesStore.SHADE_BLUR, 1) != 0)
@@ -332,19 +353,100 @@ class StylesActivity : ComponentActivity() {
                             count = 5,
                             icon = R.drawable.materialsymbols_ic_blur_on_rounded_filled,
                         )
-                        SwitchItem(
-                            title = "Estilo AGSL: " + agslStyleNames[agslStyle.coerceIn(0, 7)],
-                            supporting = "Toca para rotar entre los 8 estilos AGSL",
-                            checked = agslStyle != 0,
-                            onCheckedChange = {
-                                val next = (agslStyle + 1) % 8
-                                StylesStore.put(context, "qs_agsl_border_style", next)
-                                agslStyle = next
-                            },
-                            index = 4,
-                            count = 5,
-                            icon = R.drawable.materialsymbols_ic_blur_on_rounded_filled,
+                    }
+                }
+                item(key = "agsl_24_styles") {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                    ) {
+                        Text(
+                            text = "Estilo AGSL — ${agslStyle.coerceIn(0, 23) + 1}. ${agslStyleNames[agslStyle.coerceIn(0, 23)]}",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
+                        Spacer(Modifier.height(8.dp))
+                        ConnectedChoice(
+                            options = (0..23).toList(),
+                            selected = agslStyle.coerceIn(0, 23),
+                            onSelect = { idx ->
+                                StylesStore.put(context, "qs_agsl_border_style", idx)
+                                agslStyle = idx
+                            },
+                            label = { idx -> "${idx + 1}. ${agslStyleNames[idx]}" },
+                            modifier = Modifier.padding(bottom = 12.dp),
+                        )
+                        Text(
+                            text = "Grosor del borde AGSL: ${"%.1f".format(agslBorderWidth)} dp",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Slider(
+                            value = agslBorderWidth,
+                            onValueChange = { agslBorderWidth = it },
+                            onValueChangeFinished = {
+                                StylesStore.put(context, "qs_agsl_border_width", Math.round(agslBorderWidth * 10f))
+                            },
+                            valueRange = 1.5f..5.0f,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = "Velocidad de animación: ${"%.1f".format(agslAnimSpeed)}x",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Slider(
+                            value = agslAnimSpeed,
+                            onValueChange = { agslAnimSpeed = it },
+                            onValueChangeFinished = {
+                                StylesStore.put(context, "qs_agsl_anim_speed", Math.round(agslAnimSpeed * 10f))
+                            },
+                            valueRange = 0.5f..2.5f,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = "Animación de iconos QS",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        ConnectedChoice(
+                            options = listOf(0, 1, 2),
+                            selected = qsIconAnimMode.coerceIn(0, 2),
+                            onSelect = { mode ->
+                                StylesStore.put(context, "qs_tile_icon_anim_mode", mode)
+                                qsIconAnimMode = mode
+                            },
+                            label = { mode ->
+                                when (mode) {
+                                    1 -> "Giro suave"
+                                    2 -> "Pulso doble"
+                                    else -> "Rebote"
+                                }
+                            },
+                            modifier = Modifier.padding(bottom = 10.dp),
+                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "Borde AGSL en barra de brillo",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Switch(
+                                checked = qsBrightnessBorder,
+                                onCheckedChange = { checked ->
+                                    qsBrightnessBorder = checked
+                                    StylesStore.put(context, "qs_agsl_brightness_border", if (checked) 1 else 0)
+                                },
+                            )
+                        }
                     }
                 }
                 item { SectionHeader(stringResource(R.string.styles_volume_title)) }
