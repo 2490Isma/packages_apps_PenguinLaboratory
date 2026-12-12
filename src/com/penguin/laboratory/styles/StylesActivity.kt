@@ -224,6 +224,20 @@ class StylesActivity : ComponentActivity() {
         val tapAvailable = remember { StylesStore.tapSensorAvailable(context) }
         var tapAction by remember(generation) { mutableIntStateOf(StylesStore.tapAction(context)) }
         var tapDialog by remember { mutableStateOf(false) }
+        var screenOffAnim by remember(generation) {
+            mutableIntStateOf(Settings.System.getInt(context.contentResolver, "penguin_screen_off_animation", 0))
+        }
+        var screenOffSpeed by remember(generation) {
+            mutableIntStateOf(Settings.System.getInt(context.contentResolver, "penguin_screen_off_speed", 0))
+        }
+        var unlockAnim by remember(generation) {
+            mutableIntStateOf(Settings.System.getInt(context.contentResolver, "penguin_unlock_animation", 0))
+        }
+        var screenOffDialog by remember { mutableStateOf(false) }
+        var unlockDialog by remember { mutableStateOf(false) }
+        val screenOffNames = remember { listOf("Default", "CRT", "Blackhole", "Ember", "Glitch", "Melt", "Warp", "Iris") }
+        val speedNames = remember { listOf("Normal", "Rápida", "Lenta") }
+        val unlockNames = remember { listOf("Default", "Spring Zoom", "Slide Up", "Zoom Out", "Tilt") }
         var schedule by
             remember(generation) {
                 mutableStateOf(StylesStore.get(context, StylesStore.UDFPS_SCHEDULE, 0) != 0)
@@ -472,6 +486,39 @@ class StylesActivity : ComponentActivity() {
                         }
                     }
                 }
+                item { SectionHeader("Animaciones de pantalla") }
+                item {
+                    SegmentedGroup {
+                        SegmentedListItem(
+                            onClick = { screenOffDialog = true },
+                            shapes = ListItemDefaults.segmentedShapes(index = 0, count = 2),
+                            supportingContent = { Text(screenOffNames.getOrElse(screenOffAnim) { "Default" }) },
+                        ) {
+                            Text("Efecto al apagar pantalla")
+                        }
+                        SegmentedListItem(
+                            onClick = { unlockDialog = true },
+                            shapes = ListItemDefaults.segmentedShapes(index = 1, count = 2),
+                            supportingContent = { Text(unlockNames.getOrElse(unlockAnim) { "Default" }) },
+                        ) {
+                            Text("Efecto al desbloquear")
+                        }
+                    }
+                }
+                item {
+                    SegmentedBlock(index = 0, count = 1) {
+                        ConnectedChoice(
+                            options = listOf(0, 1, 2),
+                            selected = screenOffSpeed,
+                            onSelect = {
+                                Settings.System.putInt(context.contentResolver, "penguin_screen_off_speed", it)
+                                screenOffSpeed = it
+                            },
+                            label = { speedNames[it] },
+                            modifier = Modifier.padding(bottom = 12.dp),
+                        )
+                    }
+                }
                 val udfps =
                     listOfNotNull(
                         Triple(UdfpsPack.ICON, udfpsIcons, udfpsIcon).takeIf { udfpsIcons.isNotEmpty() },
@@ -570,7 +617,55 @@ class StylesActivity : ComponentActivity() {
                                 }
                             }
                         }
-                        if (tapDialog) {
+                        if (screenOffDialog) {
+            AlertDialog(
+                onDismissRequest = { screenOffDialog = false },
+                title = { Text("Efecto al apagar pantalla") },
+                text = {
+                    Column {
+                        screenOffNames.forEachIndexed { idx, name ->
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth().clickable {
+                                    Settings.System.putInt(context.contentResolver, "penguin_screen_off_animation", idx)
+                                    screenOffAnim = idx
+                                    screenOffDialog = false
+                                }.padding(vertical = 8.dp),
+                            ) {
+                                RadioButton(selected = screenOffAnim == idx, onClick = null)
+                                Text(name, modifier = Modifier.padding(start = 12.dp))
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { screenOffDialog = false }) { Text("Cerrar") } },
+            )
+        }
+        if (unlockDialog) {
+            AlertDialog(
+                onDismissRequest = { unlockDialog = false },
+                title = { Text("Efecto al desbloquear") },
+                text = {
+                    Column {
+                        unlockNames.forEachIndexed { idx, name ->
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth().clickable {
+                                    Settings.System.putInt(context.contentResolver, "penguin_unlock_animation", idx)
+                                    unlockAnim = idx
+                                    unlockDialog = false
+                                }.padding(vertical = 8.dp),
+                            ) {
+                                RadioButton(selected = unlockAnim == idx, onClick = null)
+                                Text(name, modifier = Modifier.padding(start = 12.dp))
+                            }
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { unlockDialog = false }) { Text("Cerrar") } },
+            )
+        }
+        if (tapDialog) {
                             TapActionDialog(tapAction, onDismiss = { tapDialog = false }) {
                                 StylesStore.setTapAction(context, it)
                                 tapAction = it
