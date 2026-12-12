@@ -225,13 +225,13 @@ class StylesActivity : ComponentActivity() {
         var tapAction by remember(generation) { mutableIntStateOf(StylesStore.tapAction(context)) }
         var tapDialog by remember { mutableStateOf(false) }
         var screenOffAnim by remember(generation) {
-            mutableIntStateOf(Settings.System.getInt(context.contentResolver, "penguin_screen_off_animation", 0))
+            mutableIntStateOf(Settings.Global.getInt(context.contentResolver, "penguin_screen_off_animation", 0))
         }
         var screenOffSpeed by remember(generation) {
-            mutableIntStateOf(Settings.System.getInt(context.contentResolver, "penguin_screen_off_speed", 0))
+            mutableIntStateOf(Settings.Global.getInt(context.contentResolver, "penguin_screen_off_speed", 0))
         }
         var unlockAnim by remember(generation) {
-            mutableIntStateOf(Settings.System.getInt(context.contentResolver, "penguin_unlock_animation", 0))
+            mutableIntStateOf(Settings.Global.getInt(context.contentResolver, "penguin_unlock_animation", 0))
         }
         var screenOffDialog by remember { mutableStateOf(false) }
         var unlockDialog by remember { mutableStateOf(false) }
@@ -511,7 +511,7 @@ class StylesActivity : ComponentActivity() {
                             options = listOf(0, 1, 2),
                             selected = screenOffSpeed,
                             onSelect = {
-                                Settings.System.putInt(context.contentResolver, "penguin_screen_off_speed", it)
+                                Settings.Global.putInt(context.contentResolver, "penguin_screen_off_speed", it)
                                 screenOffSpeed = it
                             },
                             label = { speedNames[it] },
@@ -627,7 +627,7 @@ class StylesActivity : ComponentActivity() {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.fillMaxWidth().clickable {
-                                    Settings.System.putInt(context.contentResolver, "penguin_screen_off_animation", idx)
+                                    Settings.Global.putInt(context.contentResolver, "penguin_screen_off_animation", idx)
                                     screenOffAnim = idx
                                     screenOffDialog = false
                                 }.padding(vertical = 8.dp),
@@ -651,7 +651,7 @@ class StylesActivity : ComponentActivity() {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.fillMaxWidth().clickable {
-                                    Settings.System.putInt(context.contentResolver, "penguin_unlock_animation", idx)
+                                    Settings.Global.putInt(context.contentResolver, "penguin_unlock_animation", idx)
                                     unlockAnim = idx
                                     unlockDialog = false
                                 }.padding(vertical = 8.dp),
@@ -665,6 +665,7 @@ class StylesActivity : ComponentActivity() {
                 confirmButton = { TextButton(onClick = { unlockDialog = false }) { Text("Cerrar") } },
             )
         }
+
         if (tapDialog) {
                             TapActionDialog(tapAction, onDismiss = { tapDialog = false }) {
                                 StylesStore.setTapAction(context, it)
