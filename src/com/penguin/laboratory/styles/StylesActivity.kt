@@ -617,7 +617,10 @@ class StylesActivity : ComponentActivity() {
                                 }
                             }
                         }
-                        if (screenOffDialog) {
+                
+
+
+        if (screenOffDialog) {
             AlertDialog(
                 onDismissRequest = { screenOffDialog = false },
                 title = { Text("Efecto al apagar pantalla") },
@@ -641,6 +644,7 @@ class StylesActivity : ComponentActivity() {
                 confirmButton = { TextButton(onClick = { screenOffDialog = false }) { Text("Cerrar") } },
             )
         }
+
         if (unlockDialog) {
             AlertDialog(
                 onDismissRequest = { unlockDialog = false },
