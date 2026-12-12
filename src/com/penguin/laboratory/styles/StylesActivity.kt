@@ -620,6 +620,20 @@ class StylesActivity : ComponentActivity() {
                 
 
 
+
+
+
+
+        if (tapDialog) {
+                            TapActionDialog(tapAction, onDismiss = { tapDialog = false }) {
+                                StylesStore.setTapAction(context, it)
+                                tapAction = it
+                                tapDialog = false
+                            }
+                        }
+                    }
+                }
+            }
         if (screenOffDialog) {
             AlertDialog(
                 onDismissRequest = { screenOffDialog = false },
@@ -669,17 +683,6 @@ class StylesActivity : ComponentActivity() {
                 confirmButton = { TextButton(onClick = { unlockDialog = false }) { Text("Cerrar") } },
             )
         }
-
-        if (tapDialog) {
-                            TapActionDialog(tapAction, onDismiss = { tapDialog = false }) {
-                                StylesStore.setTapAction(context, it)
-                                tapAction = it
-                                tapDialog = false
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
 
